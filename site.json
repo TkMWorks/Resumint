@@ -1,0 +1,8 @@
+{
+  "name": "Resumint",
+  "description": "JSON in. Polished PDF out.",
+  "repo": "https://github.com/TkMWorks/Resumint",
+  "tags": ["vite", "react"],
+  "visibility": "published",
+  "order": 10
+}

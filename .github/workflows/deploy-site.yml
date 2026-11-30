@@ -1,0 +1,104 @@
+# Deploy this repository's single-page app to https://<app>.websites.tkmworks.co.in/
+# Copy to .github/workflows/deploy-site.yml, and scripts/publish-site.sh from the kit.
+#
+# Runs on pushes to main and by hand, never on pull requests, so a fork's PR never
+# reaches AWS credentials. The job runs in the "websites" environment: protect it
+# with required reviewers and main-only deployments (Settings > Environments).
+#
+# Organization secrets (already used by the org's other workflows): CICD_ACCOUNT_ID,
+# PROD_ACCOUNT_ID. The account IDs never appear in variables or files; the role ARNs
+# are built from them here, and GitHub masks secrets in the logs.
+# Organization variables (set once, no account IDs in them): TKM_SITES_PUBLISHER_ROLE_NAME
+# (the role NAME from the stack output, e.g. tkmworks-websites-GitHubSitePublisherRole-abc123),
+# TKM_SITES_BUCKET, and optionally TKM_SITES_HUB_ROLE_NAME (default gh-hub-sites).
+# Repository variables (all optional):
+#   TKM_SITE_ID         subdomain; default: the repository name, lowercased
+#   TKM_BUILD_COMMAND   default: npm ci && npm run build (skipped if there's no package.json)
+#   TKM_DIST_DIR        default: dist
+#   TKM_SITE_JSON       default: site.json (skipped if the file doesn't exist)
+#   TKM_NODE_VERSION    default: 22
+name: Deploy site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-site
+  cancel-in-progress: false   # never cut a publish off halfway
+
+permissions:
+  contents: read
+  id-token: write   # for the GitHub OIDC token, nothing else
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: websites
+      url: ${{ steps.publish.outputs.url }}
+    env:
+      SITE_ID: ${{ vars.TKM_SITE_ID }}
+      DIST_DIR: ${{ vars.TKM_DIST_DIR || 'dist' }}
+      SITE_JSON: ${{ vars.TKM_SITE_JSON || 'site.json' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the secrets and variables
+        env:
+          CICD_ACCOUNT_ID: ${{ secrets.CICD_ACCOUNT_ID }}
+          PROD_ACCOUNT_ID: ${{ secrets.PROD_ACCOUNT_ID }}
+          PUBLISHER_ROLE_NAME: ${{ vars.TKM_SITES_PUBLISHER_ROLE_NAME }}
+          SITES_BUCKET: ${{ vars.TKM_SITES_BUCKET }}
+        run: |
+          ok=1
+          [[ "$CICD_ACCOUNT_ID" =~ ^[0-9]{12}$ ]] || { echo "::error::Organization secret CICD_ACCOUNT_ID is missing, not 12 digits, or not shared with this repository"; ok=0; }
+          [[ "$PROD_ACCOUNT_ID" =~ ^[0-9]{12}$ ]] || { echo "::error::Organization secret PROD_ACCOUNT_ID is missing, not 12 digits, or not shared with this repository"; ok=0; }
+          [[ -n "$PUBLISHER_ROLE_NAME" && "$PUBLISHER_ROLE_NAME" != arn:* ]] || { echo "::error::Set organization variable TKM_SITES_PUBLISHER_ROLE_NAME to the role NAME (not the ARN)"; ok=0; }
+          [[ -n "$SITES_BUCKET" ]] || { echo "::error::Set organization variable TKM_SITES_BUCKET"; ok=0; }
+          [ "$ok" = 1 ]
+
+      - name: Work out the app id
+        run: |
+          id="${SITE_ID:-${GITHUB_REPOSITORY#*/}}"
+          echo "SITE_ID=${id,,}" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-node@v4
+        if: hashFiles('package.json') != ''
+        with:
+          node-version: ${{ vars.TKM_NODE_VERSION || '22' }}
+          cache: ${{ hashFiles('package-lock.json') != '' && 'npm' || '' }}
+
+      - name: Build
+        if: hashFiles('package.json') != ''
+        run: ${{ vars.TKM_BUILD_COMMAND || 'npm ci && npm run build' }}
+
+      # Two hops: GitHub's identity is checked at the CICD hub, which can do
+      # nothing but assume the Prod publisher role (sites/* only).
+      - name: Credentials (CICD hub)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.CICD_ACCOUNT_ID }}:role/${{ vars.TKM_SITES_HUB_ROLE_NAME || 'gh-hub-sites' }}
+          role-session-name: gh-${{ github.run_id }}
+          aws-region: us-east-1
+          mask-aws-account-id: true
+
+      - name: Credentials (Prod publisher)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.PROD_ACCOUNT_ID }}:role/${{ vars.TKM_SITES_PUBLISHER_ROLE_NAME }}
+          role-session-name: ${{ env.SITE_ID }}-${{ github.run_id }}
+          role-chaining: true
+          aws-region: us-east-1
+          mask-aws-account-id: true
+
+      - name: Publish
+        id: publish
+        env:
+          SITES_BUCKET: ${{ vars.TKM_SITES_BUCKET }}
+        run: |
+          manifest=""
+          [ -f "$SITE_JSON" ] && manifest="$SITE_JSON"
+          bash scripts/publish-site.sh "$SITE_ID" "$DIST_DIR" $manifest
+          echo "url=https://$SITE_ID.websites.tkmworks.co.in/" >> "$GITHUB_OUTPUT"

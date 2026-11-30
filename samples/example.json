@@ -1,0 +1,65 @@
+{
+  "$schema": "https://resumint.websites.tkmworks.co.in/resume.schema.json",
+  "version": 1,
+
+  "name": "Asha Rao",
+  "headline": "Platform Engineer | Cloud & Developer Experience",
+  "location": "Pune, India",
+  "yearsExperience": 8,
+  "contact": {
+    "email": "asha@example.com",
+    "phone": "+91-90000-00000",
+    "website": "[example.com/asha](https://example.com/asha)"
+  },
+
+  "Summary": "I build <bold>boring, reliable infrastructure</bold> so product teams can ship without thinking about it. Recently I cut deploy time from 40 minutes to <italic>6</italic>. Notes on how I work live at [my site](https://example.com/asha).",
+
+  "Skills": [
+    { "name": "Cloud", "detail": "AWS, Azure; multi-account design, cost control, disaster recovery" },
+    { "name": "Delivery", "detail": "Terraform, GitHub Actions; canary and blue-green releases" },
+    { "name": "Languages", "detail": "Python, Go, Bash" }
+  ],
+
+  "Experience": [
+    {
+      "title": "Senior Platform Engineer",
+      "company": "Northwind Systems",
+      "from": "Mar 2022",
+      "to": null,
+      "current": true,
+      "Highlights": [
+        "<bold>Self-service pipeline:</bold> replaced hand-rolled scripts with one pipeline used by every team.",
+        "<bold>Cost:</bold> cut the monthly cloud bill by <bold>28%</bold> through rightsizing and scheduling."
+      ]
+    },
+    {
+      "title": "DevOps Engineer",
+      "company": "Contoso Labs",
+      "from": "Jun 2018",
+      "to": "Feb 2022",
+      "client": "Embedded with client: Fabrikam",
+      "summary": "Moved a monolith to containers with zero customer-visible downtime."
+    }
+  ],
+
+  "Projects": [
+    { "name": "Landing zone", "detail": "Multi-account AWS foundation with <bold>Control Tower</bold>, SCP guardrails and OIDC-based CI access." }
+  ],
+
+  "Certifications": [
+    { "name": "AWS Certified Solutions Architect – Associate", "issuer": "AWS", "year": 2023 },
+    { "name": "HashiCorp Certified Terraform Associate", "issuer": "HashiCorp", "year": 2024 }
+  ],
+
+  "Education": [
+    {
+      "title": "B.Tech, Computer Science",
+      "institution": "Example Institute of Technology",
+      "from": 2010,
+      "to": 2014,
+      "gpa": "GPA 8.1/10"
+    }
+  ],
+
+  "Languages": { "English": "Fluent", "Hindi": "Native", "Marathi": "Native" }
+}

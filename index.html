@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resumint · JSON to PDF résumé · TkMWorks</title>
+  <meta name="description" content="Turn a JSON file into a clean PDF resume. Runs entirely in your browser; your file never leaves your device.">
+  <meta name="robots" content="index,follow">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <header class="top">
+    <span class="brand">TkM<span>Works</span></span>
+    <span class="tag">resumint · json → pdf</span>
+  </header>
+
+  <main class="wrap">
+    <section class="panel">
+      <h1>Your JSON.<br>Your résumé.</h1>
+      <p class="lede">Every key becomes a header, every nested key a sub-header, every value the text beneath it. Nothing is uploaded: the PDF is built in this tab.</p>
+
+      <label class="drop" id="drop" for="file">
+        <input id="file" type="file" accept="application/json,.json" hidden>
+        <strong>Drop a .json file</strong>
+        <span>or click to choose</span>
+      </label>
+
+      <label class="field" for="theme">
+        <span>Layout</span>
+        <select id="theme">
+          <option value="classic">Classic: airy, easy to scan</option>
+          <option value="compact">Compact: fits about two pages</option>
+        </select>
+      </label>
+
+      <div class="row">
+        <button id="sample" type="button" class="ghost">Load example</button>
+        <button id="download" type="button" disabled>Download PDF</button>
+      </div>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <ul id="warnings" class="warnings"></ul>
+
+      <div class="samples">
+        <p>Start from a template, edit it in any text editor, then drop it back here.</p>
+        <div class="links">
+          <a id="dl-sample" class="linkbtn" href="#" download="resume-sample.json">Download sample JSON</a>
+          <a id="dl-schema" class="linkbtn" href="/resume.schema.json" download="resume.schema.json">Download JSON Schema</a>
+        </div>
+        <button id="open-guide" type="button" class="textbtn">Which fields are required? See the JSON guide →</button>
+      </div>
+    </section>
+
+    <section class="stage" aria-label="Preview and documentation">
+      <div class="tabs" role="tablist" aria-label="Views">
+        <button id="tab-preview" role="tab" aria-selected="true" aria-controls="pane-preview" type="button">PDF preview</button>
+        <button id="tab-compare" role="tab" aria-selected="false" aria-controls="pane-compare" type="button">Compare layouts</button>
+        <button id="tab-guide" role="tab" aria-selected="false" aria-controls="pane-guide" type="button">JSON guide</button>
+      </div>
+
+      <div id="pane-preview" class="pane" role="tabpanel" aria-labelledby="tab-preview">
+        <iframe id="preview" title="PDF preview" hidden></iframe>
+        <div id="empty" class="empty">Your PDF preview appears here.</div>
+      </div>
+
+      <div id="pane-compare" class="pane scroll" role="tabpanel" aria-labelledby="tab-compare" hidden>
+        <div id="compare-empty" class="empty">Load a file or the example to see every layout side by side.</div>
+        <div id="compare-grid" class="compare-grid"></div>
+      </div>
+
+      <div id="pane-guide" class="pane scroll" role="tabpanel" aria-labelledby="tab-guide" hidden>
+        <article id="guide" class="guide"></article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">© 2026 TkMWorks. Runs locally in your browser; no file is sent anywhere.</footer>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

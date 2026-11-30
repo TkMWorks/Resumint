@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://resumint.websites.tkmworks.co.in/resume.schema.json",
+  "title": "TkMWorks resume JSON",
+  "description": "Every key becomes a header, every nested key a sub-header, every value the text beneath it. Only \"name\" is required; any other key is allowed and becomes a section.",
+  "type": "object",
+  "required": [
+    "name"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Ignored by the renderer. Keys starting with \"$\", and \"version\", are free for your own metadata."
+    },
+    "version": {
+      "description": "Ignored by the renderer. Keys starting with \"$\", and \"version\", are free for your own metadata."
+    },
+    "name": {
+      "$ref": "#/$defs/markup",
+      "minLength": 1,
+      "description": "Your name. Large title of the masthead, and the PDF’s document title."
+    },
+    "headline": {
+      "$ref": "#/$defs/markup",
+      "description": "Line under the name. If absent, \"role\" and then \"title\" are used. A \"\\n\" starts a second line."
+    },
+    "role": {
+      "$ref": "#/$defs/markup",
+      "description": "Line under the name. If absent, \"role\" and then \"title\" are used. A \"\\n\" starts a second line. (Used as the headline when \"headline\" is absent.)"
+    },
+    "title": {
+      "$ref": "#/$defs/markup",
+      "description": "Line under the name. If absent, \"role\" and then \"title\" are used. A \"\\n\" starts a second line. (Used as the headline when neither \"headline\" nor \"role\" is present.)"
+    },
+    "location": {
+      "$ref": "#/$defs/markup",
+      "description": "First entry of the small facts line under the headline."
+    },
+    "contact": {
+      "$ref": "#/$defs/contact"
+    }
+  },
+  "additionalProperties": {
+    "$ref": "#/$defs/section"
+  },
+  "$defs": {
+    "markup": {
+      "type": "string",
+      "maxLength": 10000,
+      "description": "Text with optional inline markup: <bold>…</bold>, <italic>…</italic>, <underline>…</underline> and [label](https://…) links."
+    },
+    "contact": {
+      "type": "object",
+      "description": "Flat map of short values (max 12 entries, 120 characters each, no nesting). Each value is added to the facts line. Links like [label](https://…) stay clickable.",
+      "minProperties": 1,
+      "maxProperties": 12,
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number",
+          "boolean",
+          "null"
+        ],
+        "maxLength": 120,
+        "pattern": "^[^\\n]*$"
+      }
+    },
+    "section": {
+      "description": "The value of a section header: text, a list, or nested keys.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/markup"
+        },
+        {
+          "type": [
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/markup"
+              },
+              {
+                "type": [
+                  "number",
+                  "boolean"
+                ]
+              },
+              {
+                "$ref": "#/$defs/object"
+              }
+            ]
+          }
+        },
+        {
+          "$ref": "#/$defs/object"
+        }
+      ]
+    },
+    "object": {
+      "type": "object",
+      "description": "An object in a list is an item when it has a \"title\" or \"name\"; otherwise its keys become sub-headers. Any key not listed here is allowed.",
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/markup",
+          "description": "The item’s bold heading. Without either, the object is drawn as plain sub-sections instead of an item."
+        },
+        "name": {
+          "$ref": "#/$defs/markup",
+          "description": "The item’s bold heading. Without either, the object is drawn as plain sub-sections instead of an item."
+        },
+        "from": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ],
+          "description": "Joined into a date range: \"Jan 2023 – Feb 2026\". \"from\" must be present for \"to\" to count."
+        },
+        "to": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ],
+          "description": "Joined into a date range: \"Jan 2023 – Feb 2026\". \"from\" must be present for \"to\" to count."
+        },
+        "current": {
+          "type": "boolean",
+          "description": "With \"\"to\": null\" and \"true\", the range ends in \"Present\"."
+        },
+        "detail": {
+          "$ref": "#/$defs/markup",
+          "description": "A paragraph under the heading. Also used for any string longer than 120 characters."
+        },
+        "description": {
+          "$ref": "#/$defs/markup",
+          "description": "A paragraph under the heading. Also used for any string longer than 120 characters."
+        },
+        "summary": {
+          "$ref": "#/$defs/markup",
+          "description": "A paragraph under the heading. Also used for any string longer than 120 characters."
+        },
+        "about": {
+          "$ref": "#/$defs/markup",
+          "description": "A paragraph under the heading. Also used for any string longer than 120 characters."
+        },
+        "text": {
+          "$ref": "#/$defs/markup",
+          "description": "A paragraph under the heading. Also used for any string longer than 120 characters."
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/section"
+      }
+    }
+  }
+}
